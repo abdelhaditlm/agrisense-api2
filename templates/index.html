@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AgriSense — Aide à la Décision Agricole</title>
+<link rel="manifest" href="/static/manifest.json"/>
+<meta name="theme-color" content="#6ba82a"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="AgriSense"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g:#6ba82a;--g2:#9fd43c;--gd:#3d6012;
+  --bg:#0b1009;--s:#162010;--s2:#1c2a14;
+  --br:#243318;--t:#dde8c4;--t2:#8a9e68;--t3:#4a5e30;
+  --danger:#e05c3a;--warn:#d4a017;--ok:#5bbf6e;
+  --r:12px
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--t);font-size:15px;line-height:1.6;min-height:100vh;
+  background-image:radial-gradient(ellipse 70% 40% at 15% 0%,rgba(107,168,42,.06) 0%,transparent 60%),
+                   radial-gradient(ellipse 50% 30% at 85% 100%,rgba(61,96,18,.05) 0%,transparent 60%)}
+header{display:flex;align-items:center;justify-content:space-between;padding:1rem 2.5rem;border-bottom:1px solid var(--br);background:rgba(11,16,9,.92);backdrop-filter:blur(12px);position:sticky;top:0;z-index:100}
+.logo{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--g2);display:flex;align-items:center;gap:.5rem}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 8px rgba(107,168,42,.6)}
+nav{display:flex;gap:.3rem}
+.nb{background:transparent;border:1px solid transparent;color:var(--t2);font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:500;padding:.4rem .9rem;border-radius:99px;cursor:pointer;transition:all .2s}
+.nb:hover{border-color:var(--br);color:var(--t)}
+.nb.a{background:var(--gd);border-color:var(--g);color:var(--g2)}
+.hero{display:flex;align-items:center;justify-content:space-between;padding:3.5rem 2.5rem 2.5rem;gap:2rem}
+.hero h1{font-family:'Syne',sans-serif;font-size:2.4rem;font-weight:800;line-height:1.1;letter-spacing:-1px}
+.hero h1 em{font-style:normal;color:var(--g2)}
+.hero p{color:var(--t2);font-size:.88rem;margin-top:.75rem;max-width:480px;line-height:1.65}
+.kpis{display:flex;gap:.85rem;flex-shrink:0}
+.kpi{background:var(--s);border:1px solid var(--br);border-radius:var(--r);padding:1rem 1.3rem;text-align:center;min-width:88px}
+.kpi-n{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--g2);line-height:1}
+.kpi-l{font-size:.68rem;color:var(--t3);margin-top:.2rem;line-height:1.3}
+main{padding:0 2.5rem 4rem;max-width:1080px;margin:0 auto}
+.tabs-bar{display:flex;gap:.25rem;border-bottom:1px solid var(--br);margin-bottom:1.5rem}
+.tab{background:transparent;border:none;border-bottom:2px solid transparent;color:var(--t2);font-family:'DM Sans',sans-serif;font-size:.85rem;padding:.65rem 1rem .7rem;cursor:pointer;transition:all .2s;margin-bottom:-1px}
+.tab:hover{color:var(--t)}
+.tab.a{border-bottom-color:var(--g);color:var(--g2);font-weight:500}
+.tab-pane{display:none}
+.tab-pane.a{display:block}
+.card{background:var(--s);border:1px solid var(--br);border-radius:var(--r);padding:1.75rem;margin-bottom:1.25rem}
+.card h2{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;color:var(--t);margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem}
+.card-desc{color:var(--t2);font-size:.83rem;margin:-0.75rem 0 1.25rem;line-height:1.55}
+.slabel{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--t3);display:block;margin-bottom:.6rem}
+.toggle-row{display:flex;gap:.4rem;margin-bottom:1rem}
+.tgl{background:#0e1a09;border:1px solid var(--br);color:var(--t2);font-family:'DM Sans',sans-serif;font-size:.78rem;padding:.4rem 1rem;border-radius:99px;cursor:pointer;transition:all .2s}
+.tgl.a{background:var(--gd);border-color:var(--g);color:var(--g2)}
+.pills{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.25rem}
+.pill{background:#0e1a09;border:1px solid var(--br);color:var(--t2);font-size:.78rem;padding:.35rem .85rem;border-radius:99px;cursor:pointer;transition:all .2s}
+.pill:hover{border-color:var(--gd);color:var(--t)}
+.pill.a{background:var(--gd);border-color:var(--g);color:var(--g2)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.85rem;margin-bottom:1.5rem}
+.fg{display:flex;flex-direction:column;gap:.35rem}
+.fg label{font-size:.72rem;color:var(--t2);font-weight:500;text-transform:uppercase;letter-spacing:.6px}
+.unit{font-size:.65rem;color:var(--t3);font-weight:400;text-transform:none;letter-spacing:0}
+.fg input,.fg select{background:#0e1a09;border:1px solid var(--br);border-radius:8px;color:var(--t);font-family:'DM Sans',sans-serif;font-size:.88rem;padding:.52rem .78rem;outline:none;transition:border-color .2s;width:100%}
+.fg input:focus,.fg select:focus{border-color:var(--g)}
+.fg input::placeholder{color:var(--t3)}
+.fg select option{background:#0e1a09}
+.btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--g);color:#0b1009;font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;padding:.78rem 1.75rem;border:none;border-radius:99px;cursor:pointer;transition:all .2s;box-shadow:0 4px 20px rgba(107,168,42,.22)}
+.btn:hover{background:var(--g2);transform:translateY(-1px);box-shadow:0 6px 28px rgba(107,168,42,.32)}
+.btn:active{transform:translateY(0)}
+.btn2{background:transparent;border:1px solid var(--br);color:var(--t2);font-family:'DM Sans',sans-serif;font-size:.78rem;padding:.4rem .9rem;border-radius:8px;cursor:pointer;transition:all .2s}
+.btn2:hover{border-color:var(--gd);color:var(--t)}
+.result-box{display:flex;align-items:center;gap:3rem;padding:1.5rem;background:#0e1a09;border:1px solid var(--br);border-radius:var(--r);margin-top:1.25rem}
+.ry{display:flex;align-items:baseline;gap:.35rem}
+.ryn{font-family:'Syne',sans-serif;font-size:3.5rem;font-weight:800;color:var(--g2);line-height:1}
+.ryu{font-size:1.1rem;color:var(--t2)}
+.rmeta{flex:1}
+.mrow{display:flex;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid var(--br);font-size:.83rem}
+.mrow:last-child{border-bottom:none}
+.mrow span{color:var(--t2)}
+.mrow strong{color:var(--t)}
+.cmp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.75rem;margin-top:1.25rem}
+.cc{background:#0e1a09;border:1px solid var(--br);border-radius:var(--r);padding:1rem;text-align:center;position:relative}
+.cc.top{border-color:var(--g);background:var(--s2);box-shadow:0 0 18px rgba(107,168,42,.12)}
+.crank{position:absolute;top:-9px;right:-7px;width:22px;height:22px;border-radius:50%;font-size:.65rem;font-weight:700;display:flex;align-items:center;justify-content:center;background:var(--br);color:var(--t2)}
+.cc.top .crank{background:var(--g);color:#0b1009}
+.cname{font-family:'Syne',sans-serif;font-size:.8rem;font-weight:700;color:var(--t);margin-bottom:.5rem}
+.cyield{font-family:'Syne',sans-serif;font-size:1.55rem;font-weight:800;color:var(--g2);line-height:1}
+.cunit{font-size:.65rem;color:var(--t3)}
+.cbar{height:3px;background:var(--br);border-radius:99px;margin-top:.65rem;overflow:hidden}
+.cbarfill{height:100%;background:var(--g);border-radius:99px;transition:width .8s ease}
+.rec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;padding-bottom:.85rem;border-bottom:1px solid var(--br)}
+.perf-badge{font-size:.73rem;padding:.25rem .8rem;border-radius:99px;font-weight:600}
+.pb-low{background:rgba(224,92,58,.12);color:var(--danger);border:1px solid rgba(224,92,58,.3)}
+.pb-mid{background:rgba(212,160,23,.12);color:var(--warn);border:1px solid rgba(212,160,23,.3)}
+.pb-ok{background:rgba(91,191,110,.12);color:var(--ok);border:1px solid rgba(91,191,110,.3)}
+.rec{background:#0e1a09;border:1px solid var(--br);border-left:3px solid var(--danger);border-radius:var(--r);padding:1rem 1.2rem;margin-bottom:.65rem}
+.rec.strength{border-left-color:var(--ok)}
+.rec-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.35rem}
+.rec-feat{font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;color:var(--t)}
+.rec-shap{font-family:'Syne',sans-serif;font-size:.82rem;font-weight:700;white-space:nowrap}
+.shap-n{color:var(--danger)}
+.shap-p{color:var(--ok)}
+.rec-val{font-size:.7rem;color:var(--t3);margin-bottom:.38rem}
+.rec-msg{font-size:.82rem;color:var(--t2);line-height:1.55}
+.wi-rows{display:flex;flex-direction:column;gap:.5rem}
+.wi-row{display:flex;align-items:center;gap:.6rem}
+.wi-sel{flex:2;background:#0e1a09;border:1px solid var(--br);border-radius:8px;color:var(--t);font-family:'DM Sans',sans-serif;font-size:.83rem;padding:.48rem .72rem;outline:none;transition:border-color .2s}
+.wi-val{flex:1;background:#0e1a09;border:1px solid var(--br);border-radius:8px;color:var(--t);font-family:'DM Sans',sans-serif;font-size:.83rem;padding:.48rem .72rem;outline:none;transition:border-color .2s}
+.wi-sel:focus,.wi-val:focus{border-color:var(--g)}
+.wi-arr{color:var(--t3);font-size:.9rem}
+.wi-rm{background:transparent;border:none;color:var(--t3);cursor:pointer;padding:.2rem .4rem;font-size:.88rem;transition:color .2s}
+.wi-rm:hover{color:var(--danger)}
+.wi-result{background:#0e1a09;border:1px solid var(--br);border-radius:var(--r);padding:1.3rem;margin-top:1.25rem}
+.wi-nums{display:flex;align-items:center;gap:1.5rem;margin-bottom:1rem}
+.wib{text-align:center}
+.wib-l{font-size:.68rem;color:var(--t3);margin-bottom:.2rem}
+.wib-n{font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:800;line-height:1}
+.wib-u{font-size:.65rem;color:var(--t3)}
+.n-base{color:var(--t2)}.n-sim{color:var(--g2)}.n-pos{color:var(--ok)}.n-neg{color:var(--danger)}
+.wi-interp{font-size:.83rem;color:var(--t2);line-height:1.58;padding-top:.85rem;border-top:1px solid var(--br)}
+.loader{position:fixed;inset:0;background:rgba(11,16,9,.82);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:999}
+.loader.on{display:flex}
+.loader-box{background:var(--s);border:1px solid var(--br);border-radius:var(--r);padding:2rem 3rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1rem}
+.spinner{width:34px;height:34px;border:3px solid var(--br);border-top-color:var(--g);border-radius:50%;animation:spin .75s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-box p{color:var(--t2);font-size:.88rem}
+@media(max-width:768px){
+  header{padding:1rem 1.2rem;flex-direction:column;gap:.75rem}
+  .hero{padding:2rem 1.2rem;flex-direction:column}
+  main{padding:0 1.2rem 3rem}
+  .form-grid{grid-template-columns:1fr 1fr}
+  .result-box{flex-direction:column;gap:1.5rem}
+  .hero h1{font-size:1.8rem}
+  .kpis{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="logo-dot"></div>AgriSense</div>
+  <nav>
+    <button class="nb a" data-tab="saisie">Saisie parcelle</button>
+    <button class="nb" data-tab="comparateur">Comparateur</button>
+    <button class="nb" data-tab="recommandations">Recommandations</button>
+    <button class="nb" data-tab="whatif">Simulateur</button>
+  </nav>
+</header>
+
+<div class="hero">
+  <div>
+    <h1>Prédiction de rendement<br><em>par intelligence artificielle</em></h1>
+    <p>Entrez les mesures de votre parcelle et obtenez une estimation précise, les facteurs limitants, et des recommandations agronomiques concrètes.</p>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-n" id="kpi-r2">—</div><div class="kpi-l">R² moyen<br>modèle v4</div></div>
+    <div class="kpi"><div class="kpi-n">6</div><div class="kpi-l">cultures<br>couvertes</div></div>
+    <div class="kpi"><div class="kpi-n">4</div><div class="kpi-l">modules<br>d'analyse</div></div>
+  </div>
+</div>
+
+<main>
+  <div class="tabs-bar">
+    <button class="tab a" data-tab="saisie">Saisie parcelle</button>
+    <button class="tab" data-tab="comparateur">Comparateur</button>
+    <button class="tab" data-tab="recommandations">Recommandations</button>
+    <button class="tab" data-tab="whatif">Simulateur what-if</button>
+  </div>
+
+  <!-- SAISIE -->
+  <div class="tab-pane a" id="pane-saisie">
+    <div class="card">
+      <h2>📍 Mesures de la parcelle</h2>
+      <span class="slabel">Vous avez une culture précise ?</span>
+      <div class="toggle-row">
+        <button class="tgl a" id="tgl-spec">Oui, je choisis</button>
+        <button class="tgl" id="tgl-cmp">Non, comparer toutes</button>
+      </div>
+      <div id="crop-zone">
+        <span class="slabel">Culture</span>
+        <div class="pills" id="pills-main"></div>
+      </div>
+      <div class="form-grid">
+        <div class="fg"><label>Azote N <span class="unit">kg/ha</span></label><input type="number" id="iN" placeholder="ex: 50"/></div>
+        <div class="fg"><label>Phosphore P <span class="unit">kg/ha</span></label><input type="number" id="iP" placeholder="ex: 30"/></div>
+        <div class="fg"><label>Potassium K <span class="unit">kg/ha</span></label><input type="number" id="iK" placeholder="ex: 30"/></div>
+        <div class="fg"><label>pH du sol</label><input type="number" id="ipH" placeholder="ex: 6.5" step="0.1"/></div>
+        <div class="fg"><label>Humidité sol <span class="unit">%</span></label><input type="number" id="iHs" placeholder="ex: 50"/></div>
+        <div class="fg"><label>Carbone org. <span class="unit">%</span></label><input type="number" id="iOC" placeholder="ex: 1.5" step="0.1"/></div>
+        <div class="fg"><label>Température <span class="unit">°C</span></label><input type="number" id="iTemp" placeholder="ex: 25"/></div>
+        <div class="fg"><label>Humidité air <span class="unit">%</span></label><input type="number" id="iH" placeholder="ex: 65"/></div>
+        <div class="fg"><label>Pluviométrie <span class="unit">mm</span></label><input type="number" id="iR" placeholder="ex: 400"/></div>
+        <div class="fg"><label>Ensoleillement <span class="unit">h/j</span></label><input type="number" id="iS" placeholder="ex: 7" step="0.5"/></div>
+        <div class="fg"><label>Fertilisant <span class="unit">kg/ha</span></label><input type="number" id="iF" placeholder="ex: 50"/></div>
+        <div class="fg"><label>Pesticide <span class="unit">kg/ha</span></label><input type="number" id="iPe" placeholder="ex: 2" step="0.5"/></div>
+        <div class="fg"><label>Vitesse vent <span class="unit">km/h</span></label><input type="number" id="iW" placeholder="ex: 15"/></div>
+        <div class="fg"><label>Type de sol</label>
+          <select id="iSoil"><option>Loamy</option><option>Sandy</option><option>Clayey</option><option>Sandy Loam</option><option>Alluvial</option></select>
+        </div>
+        <div class="fg"><label>Irrigation</label>
+          <select id="iIrr"><option value="Drip">Goutte-à-goutte</option><option value="Sprinkler">Aspersion</option><option value="Surface">Surface</option><option value="None">Aucune</option></select>
+        </div>
+      </div>
+      <button class="btn" id="btn-predict">
+        <span>Estimer le rendement</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <div class="card" id="res-card" style="display:none">
+      <h2>📊 Résultat</h2>
+      <div class="result-box">
+        <div class="ry"><span class="ryn" id="ryn">—</span><span class="ryu">t/ha</span></div>
+        <div class="rmeta">
+          <div class="mrow"><span>Culture</span><strong id="rcrop">—</strong></div>
+          <div class="mrow"><span>Yield Index</span><strong id="ridx">—</strong></div>
+          <div class="mrow"><span>Fiabilité modèle (R²)</span><strong id="rr2">—</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPARATEUR -->
+  <div class="tab-pane" id="pane-comparateur">
+    <div class="card">
+      <h2>🌿 Comparateur de cultures</h2>
+      <p class="card-desc">Compare le rendement estimé pour les 6 cultures selon les mesures de votre parcelle.</p>
+      <button class="btn" id="btn-compare">
+        <span>Lancer la comparaison</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <div class="cmp-grid" id="cmp-grid"></div>
+    </div>
+  </div>
+
+  <!-- RECOMMANDATIONS -->
+  <div class="tab-pane" id="pane-recommandations">
+    <div class="card">
+      <h2>💡 Recommandations SHAP</h2>
+      <p class="card-desc">Identifie les facteurs qui pénalisent votre rendement et propose des actions concrètes en langage clair.</p>
+      <span class="slabel">Culture ciblée</span>
+      <div class="pills" id="pills-rec"></div>
+      <button class="btn" id="btn-rec">
+        <span>Analyser ma parcelle</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <div id="rec-out" style="margin-top:1.25rem"></div>
+    </div>
+  </div>
+
+  <!-- WHATIF -->
+  <div class="tab-pane" id="pane-whatif">
+    <div class="card">
+      <h2>🔬 Simulateur What-If</h2>
+      <p class="card-desc">Modifiez un ou plusieurs paramètres et visualisez l'impact estimé sur le rendement.</p>
+      <span class="slabel">Culture ciblée</span>
+      <div class="pills" id="pills-wi"></div>
+      <span class="slabel" style="margin-bottom:.5rem">Paramètres à modifier</span>
+      <div class="wi-rows" id="wi-rows">
+        <div class="wi-row">
+          <select class="wi-sel">
+            <option value="N">Azote N (kg/ha)</option>
+            <option value="P">Phosphore P (kg/ha)</option>
+            <option value="K">Potassium K (kg/ha)</option>
+            <option value="Fertilizer_Used">Fertilisant (kg/ha)</option>
+            <option value="Rainfall">Pluviométrie (mm)</option>
+            <option value="Soil_pH">pH du sol</option>
+            <option value="Soil_Moisture">Humidité sol (%)</option>
+            <option value="Temperature">Température (°C)</option>
+            <option value="Organic_Carbon">Carbone organique (%)</option>
+          </select>
+          <span class="wi-arr">→</span>
+          <input type="number" class="wi-val" placeholder="Nouvelle valeur"/>
+          <button class="wi-rm" onclick="rmWiRow(this)">✕</button>
+        </div>
+      </div>
+      <button class="btn2" id="btn-add-row" style="margin-top:.65rem">+ Ajouter un paramètre</button>
+      <button class="btn" id="btn-whatif" style="margin-top:1.3rem">
+        <span>Simuler</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <div id="wi-out"></div>
+    </div>
+  </div>
+</main>
+
+<div class="loader" id="loader">
+  <div class="loader-box">
+    <div class="spinner"></div>
+    <p id="loader-msg">Calcul en cours...</p>
+  </div>
+</div>
+
+<script>
+const CROPS=[];
+let selCrop=null,recCrop=null,wiCrop=null,cmpMode=false;
+
+async function init(){
+  try{
+    const r=await fetch('/api/crops');
+    const d=await r.json();
+    CROPS.push(...d.crops);
+    if(d.crop_r2){
+      const vals=Object.values(d.crop_r2);
+      document.getElementById('kpi-r2').textContent=(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2);
+    }
+  }catch(e){CROPS.push('Cotton','Maize','Potato','Rice','Sugarcane','Wheat')}
+  mkPills('pills-main',()=>selCrop,c=>selCrop=c);
+  mkPills('pills-rec', ()=>recCrop,c=>recCrop=c);
+  mkPills('pills-wi',  ()=>wiCrop, c=>wiCrop=c);
+}
+
+function mkPills(id,get,set){
+  const el=document.getElementById(id);
+  el.innerHTML='';
+  CROPS.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='pill';b.textContent=c;
+    b.onclick=()=>{set(c);el.querySelectorAll('.pill').forEach(x=>x.classList.remove('a'));b.classList.add('a')};
+    el.appendChild(b);
+  });
+}
+
+document.querySelectorAll('.nb,.tab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const t=btn.dataset.tab;
+    document.querySelectorAll('.nb').forEach(b=>b.classList.remove('a'));
+    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('a'));
+    document.querySelectorAll('[data-tab="'+t+'"]').forEach(b=>b.classList.add('a'));
+    document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('a'));
+    document.getElementById('pane-'+t).classList.add('a');
+  });
+});
+
+document.getElementById('tgl-spec').onclick=()=>{
+  cmpMode=false;
+  document.getElementById('tgl-spec').classList.add('a');
+  document.getElementById('tgl-cmp').classList.remove('a');
+  document.getElementById('crop-zone').style.display='block';
+};
+document.getElementById('tgl-cmp').onclick=()=>{
+  cmpMode=true;
+  document.getElementById('tgl-cmp').classList.add('a');
+  document.getElementById('tgl-spec').classList.remove('a');
+  document.getElementById('crop-zone').style.display='none';
+};
+
+function ldShow(on,msg='Calcul en cours...'){
+  document.getElementById('loader-msg').textContent=msg;
+  document.getElementById('loader').classList.toggle('on',on);
+}
+
+function getInputs(){
+  const map={N:'iN',P:'iP',K:'iK',Soil_pH:'ipH',Soil_Moisture:'iHs',Organic_Carbon:'iOC',
+    Temperature:'iTemp',Humidity:'iH',Rainfall:'iR',Sunlight_Hours:'iS',
+    Fertilizer_Used:'iF',Pesticide_Used:'iPe',Wind_Speed:'iW'};
+  const inp={};
+  for(const[k,id]of Object.entries(map)){
+    const el=document.getElementById(id);
+    if(!el||el.value===''){alert('Champ manquant : '+k);return null}
+    inp[k]=parseFloat(el.value);
+  }
+  inp.Soil_Type=document.getElementById('iSoil').value;
+  inp.Irrigation_Type=document.getElementById('iIrr').value;
+  return inp;
+}
+
+async function post(url,body){
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  return r.json();
+}
+
+document.getElementById('btn-predict').onclick=async()=>{
+  const inp=getInputs();if(!inp)return;
+  if(!cmpMode&&!selCrop){alert('Sélectionnez une culture.');return}
+  if(cmpMode){document.querySelector('[data-tab="comparateur"]').click();runCmp(inp);return}
+  ldShow(true,'Prédiction en cours...');
+  try{
+    const r=await post('/api/predict',{crop_name:selCrop,inputs:inp});ldShow(false);
+    if(r.status!=='ok'){alert('Erreur : '+r.message);return}
+    const d=r.data;
+    document.getElementById('ryn').textContent=d.yield_ton_ha;
+    document.getElementById('rcrop').textContent=d.crop;
+    document.getElementById('ridx').textContent=d.yield_index;
+    document.getElementById('rr2').textContent=d.r2_model;
+    const rc=document.getElementById('res-card');rc.style.display='block';
+    rc.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }catch(e){ldShow(false);alert('Erreur de connexion.')}
+};
+
+async function runCmp(inp){
+  inp=inp||getInputs();if(!inp)return;
+  ldShow(true,'Comparaison des 6 cultures...');
+  try{
+    const r=await post('/api/predict',{inputs:inp});ldShow(false);
+    if(r.status!=='ok'){alert('Erreur : '+r.message);return}
+    const g=document.getElementById('cmp-grid');g.innerHTML='';
+    const mx=r.data[0]?.yield_ton_ha||1;
+    r.data.forEach((d,i)=>{
+      const pct=Math.round(d.yield_ton_ha/mx*100);
+      const c=document.createElement('div');c.className='cc'+(i===0?' top':'');
+      c.innerHTML=`<div class="crank">${d.rank}</div><div class="cname">${d.crop}</div>
+        <div class="cyield">${d.yield_ton_ha}<span class="cunit"> t/ha</span></div>
+        <div class="cbar"><div class="cbarfill" style="width:${pct}%"></div></div>
+        <div style="font-size:.65rem;color:var(--t3);margin-top:.4rem">R²=${d.r2_model}</div>`;
+      g.appendChild(c);
+    });
+  }catch(e){ldShow(false);alert('Erreur de connexion.')}
+}
+document.getElementById('btn-compare').onclick=()=>runCmp();
+
+document.getElementById('btn-rec').onclick=async()=>{
+  const inp=getInputs();
+  if(!inp){alert("Remplissez d'abord l'onglet Saisie.");return}
+  if(!recCrop){alert('Sélectionnez une culture.');return}
+  ldShow(true,'Analyse SHAP en cours...');
+  try{
+    const r=await post('/api/recommend',{crop_name:recCrop,inputs:inp});ldShow(false);
+    if(r.status!=='ok'){alert('Erreur : '+r.message);return}
+    const d=r.data;
+    const pc=d.performance.includes('sous')?'pb-low':d.performance.includes('dessus')?'pb-ok':'pb-mid';
+    let h=`<div class="rec-header">
+      <div style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:700">
+        ${d.crop} — <span style="color:var(--g2)">${d.yield_ton_ha} t/ha</span>
+        <span style="font-size:.73rem;color:var(--t3)"> (moy. ${d.mean_yield_ton_ha} t/ha)</span>
+      </div>
+      <span class="perf-badge ${pc}">${d.performance}</span>
+    </div>`;
+    if(d.shap_available){
+      h+=`<div class="slabel" style="margin-bottom:.65rem">Facteurs qui pénalisent votre rendement</div>`;
+      d.top_penalties.forEach(it=>{h+=`<div class="rec">
+        <div class="rec-top"><div><div class="rec-feat">${it.label}</div><div class="rec-val">${it.value} ${it.unit} — ${it.status}</div></div>
+        <div class="rec-shap shap-n">${it.shap}</div></div>
+        <div class="rec-msg">${it.message}</div></div>`;});
+      h+=`<div class="slabel" style="margin-top:1.25rem;margin-bottom:.65rem">Points forts de votre parcelle</div>`;
+      d.top_strengths.forEach(it=>{h+=`<div class="rec strength">
+        <div class="rec-top"><div><div class="rec-feat">${it.label}</div><div class="rec-val">${it.value} ${it.unit} — ${it.status}</div></div>
+        <div class="rec-shap shap-p">+${it.shap}</div></div>
+        <div class="rec-msg">${it.message}</div></div>`;});
+    }else{h+=`<p style="color:var(--t2);font-size:.85rem;margin-top:.75rem">SHAP non disponible.</p>`}
+    const out=document.getElementById('rec-out');out.innerHTML=h;
+    out.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }catch(e){ldShow(false);alert('Erreur de connexion.')}
+};
+
+document.getElementById('btn-add-row').onclick=()=>{
+  const c=document.getElementById('wi-rows');
+  const d=document.createElement('div');d.className='wi-row';
+  d.innerHTML=`<select class="wi-sel">
+    <option value="N">Azote N (kg/ha)</option><option value="P">Phosphore P (kg/ha)</option>
+    <option value="K">Potassium K (kg/ha)</option><option value="Fertilizer_Used">Fertilisant (kg/ha)</option>
+    <option value="Rainfall">Pluviométrie (mm)</option><option value="Soil_pH">pH du sol</option>
+    <option value="Soil_Moisture">Humidité sol (%)</option><option value="Temperature">Température (°C)</option>
+    <option value="Organic_Carbon">Carbone organique (%)</option>
+  </select><span class="wi-arr">→</span>
+  <input type="number" class="wi-val" placeholder="Nouvelle valeur"/>
+  <button class="wi-rm" onclick="rmWiRow(this)">✕</button>`;
+  c.appendChild(d);
+};
+function rmWiRow(b){const rows=document.querySelectorAll('#wi-rows .wi-row');if(rows.length>1)b.closest('.wi-row').remove()}
+
+document.getElementById('btn-whatif').onclick=async()=>{
+  const inp=getInputs();
+  if(!inp){alert("Remplissez d'abord l'onglet Saisie.");return}
+  if(!wiCrop){alert('Sélectionnez une culture.');return}
+  const mods={};
+  document.querySelectorAll('#wi-rows .wi-row').forEach(row=>{
+    const k=row.querySelector('.wi-sel').value;
+    const v=row.querySelector('.wi-val').value;
+    if(k&&v!=='')mods[k]=parseFloat(v);
+  });
+  if(!Object.keys(mods).length){alert('Ajoutez au moins une modification.');return}
+  ldShow(true,'Simulation en cours...');
+  try{
+    const r=await post('/api/whatif',{crop_name:wiCrop,inputs:inp,modifications:mods});ldShow(false);
+    if(r.status!=='ok'){alert('Erreur : '+r.message);return}
+    const d=r.data;
+    const dc=d.delta_ton_ha>0?'n-pos':d.delta_ton_ha<0?'n-neg':'n-base';
+    const ds=d.delta_ton_ha>0?'+':'';
+    document.getElementById('wi-out').innerHTML=`<div class="wi-result">
+      <div style="font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;color:var(--t);margin-bottom:.85rem">${d.crop}</div>
+      <div class="wi-nums">
+        <div class="wib"><div class="wib-l">Rendement actuel</div><div class="wib-n n-base">${d.baseline.yield_ton_ha}</div><div class="wib-u">t/ha</div></div>
+        <div style="font-size:1.2rem;color:var(--t3)">→</div>
+        <div class="wib"><div class="wib-l">Rendement simulé</div><div class="wib-n n-sim">${d.simulated.yield_ton_ha}</div><div class="wib-u">t/ha</div></div>
+        <div style="font-size:1.2rem;color:var(--t3)">→</div>
+        <div class="wib"><div class="wib-l">Gain estimé</div><div class="wib-n ${dc}">${ds}${d.delta_ton_ha}</div><div class="wib-u">${ds}${d.delta_pct}%</div></div>
+      </div>
+      <div class="wi-interp">${d.interpretation}</div>
+    </div>`;
+    document.getElementById('wi-out').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }catch(e){ldShow(false);alert('Erreur de connexion.')}
+};
+
+init();
+
+// Enregistrement du Service Worker (PWA)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/static/sw.js')
+      .then(reg => console.log('AgriSense SW enregistré :', reg.scope))
+      .catch(err => console.warn('SW non enregistré :', err));
+  });
+}
+</script>
+</body>
+</html>
